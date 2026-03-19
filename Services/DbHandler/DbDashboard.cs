@@ -1,0 +1,54 @@
+
+using System.Data;
+using LeaveMgmt.Models;
+using LeaveMgmt.Models.Interfaces;
+using LeaveMgmt.Services.DbHandler.DbRegister;
+using LeaveMgmt.Utilities;
+using Microsoft.Data.SqlClient;
+
+namespace LeaveMgmt.Services.DbHandler
+{
+    public class DbDashboard : IDashboardServices
+    {
+        private readonly IDbConnection _conn;
+
+        public DbDashboard(IDbConnection conn)
+        {
+            _conn = conn;
+        }
+        
+        public DataTable PopulateLeave(long Id)
+        {
+            try
+            {
+                var cmd = Register.NewCommand("dbo.GET_MST_LEAVE", _conn as SqlConnection);
+                cmd.Parameters.AddWithValue("@P_EMP_ID", Id);
+                return cmd.GetResult();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public DataTable SaveLeave(HomeModel homeModel)
+        {
+            try
+            {
+                var cmd = Register.NewCommand("INSERT_DAT_EMP_LEAVE", _conn as SqlConnection);
+                cmd.Parameters.AddWithValue("@P_LEAVE_ID", homeModel.LeaveId.ToInt());
+                cmd.Parameters.AddWithValue("@P_EMP_ID", homeModel.EmpId.ToLong());
+                cmd.Parameters.AddWithValue("@P_DATE_FROM", homeModel.DateFrom);
+                cmd.Parameters.AddWithValue("@P_DATE_TO", homeModel.DateTo);
+                cmd.Parameters.AddWithValue("@P_NO_OF_DAYS", homeModel.NoOfDays);
+                cmd.Parameters.AddWithValue("@P_REMARKS", homeModel.Remarks);
+                return cmd.GetResult();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+    
+    }
+}
