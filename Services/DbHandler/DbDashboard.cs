@@ -49,6 +49,28 @@ namespace LeaveMgmt.Services.DbHandler
                 throw;
             }
         }
-    
+
+        public DataTable PopulateLeaveTable(long Id)
+        {
+            var cmd = Register.NewCommand("GET_DASHBOARD_DETAILS", _conn as SqlConnection);
+            cmd.Parameters.AddWithValue("@P_EMP_ID", Id);
+            return cmd.GetResult();            
+        }
+
+        public DataTable PopulateLeaveBalance(long Id)
+        {
+            var cmd = Register.NewCommand("GET_LEAVE_DETAILS", _conn as SqlConnection);
+            cmd.Parameters.AddWithValue("@P_EMP_ID", Id);
+            return cmd.GetResult();
+        }
+
+        public DataTable LeaveValidate(HomeModel homeModel)
+        {
+            var cmd = Register.NewCommand("LEAVE_VALIDATE", _conn as SqlConnection);
+            cmd.Parameters.AddWithValue("@P_DATE_FROM", homeModel.DateFrom);
+            cmd.Parameters.AddWithValue("@P_DATE_TO", homeModel.DateTo);
+            cmd.Parameters.AddWithValue("@P_EMP_ID", homeModel.EmpId);
+            return cmd.GetResult();
+        }
     }
 }

@@ -3,42 +3,50 @@
 }
 <div>
     <form class="row g-3" style="margin-top: var(--bs-gutter-y)/ auto;">
-        <div class='row py-3'>
-            <div class="col-md-6">
-                <label for="inputLeave" class="form-label">Leave:</label>
-                <select id="ddlLeave" class="form-select">
-                    <option selected>Select...</option>
-                </select>
-            </div>
-        </div>
-        <div class ='row py-3'>
-            <div class="col-md-3">
-                <label for="inputFromDT" class="form-label">From Date [DD/MM/YYYY]:</label>
-                <div class="input-group date">
-                    <input type="date" class="form-control" placeholder="dd/mm/yyyy" id="dtPikFromDT">
+        <div class="col">
+            <div class='row py-3'>
+                <div class="col-md-12">
+                    <label for="inputLeave" class="form-label">Leave:</label>
+                    <select id="ddlLeave" class="form-select">
+                        <option selected>Select...</option>
+                    </select>
                 </div>
             </div>
-            
-            <div class="col-md-3">
-                <label for="inputToDT" class="form-label">To Date [DD/MM/YYYY]:</label>
-                <div class="input-group date">
-                    <input type="date" class="form-control" placeholder="dd/mm/yyyy" id="dtPikToDT">
+            <div class='row py-3'>
+                <div class="col-md-6">
+                    <label for="inputFromDT" class="form-label">From Date [DD/MM/YYYY]:</label>
+                    <div class="input-group date">
+                        <input type="date" class="form-control" placeholder="dd/mm/yyyy" id="dtPikFromDT">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="inputToDT" class="form-label">To Date [DD/MM/YYYY]:</label>
+                    <div class="input-group date">
+                        <input type="date" class="form-control" placeholder="dd/mm/yyyy" id="dtPikToDT">
+                    </div>
+                </div>
+            </div>
+            <div class='row py-3'>
+                <div class="col-md-12">
+                    <label for="inputRemark" class="form-label">Remark:</label>
+                    <textarea class="form-control" id="textRemark" placeholder="Reason of Leave" rows="3"></textarea>
+                </div>
+            </div>
+            <div class='row py-3'>
+                <div class="col-12" id="dvSubmit">
+                    <button type="button" class="btn btn-primary" id="btnSubmit"
+                            style="width: -webkit-fill-available;">Submit</button>
                 </div>
             </div>
         </div>
-        <div class='row py-3'>
-            <div class="col-md-6">
-                <label for="inputRemark" class="form-label">Remark:</label>
-                <textarea class="form-control" id="textRemark" placeholder="Reason of Leave" rows="3"></textarea>
-            </div>
+        <div class="col">
+            <div class="table-responsive py-5" id="levBalTab"></div>
         </div>
-        <div class='row py-3'>
-            <div class="col-6" id="dvSubmit">
-                <button type="button" class="btn btn-primary" id="btnSubmit" style="width: -webkit-fill-available;">Submit</button>
-            </div>
-        </div>
+
     </form>
+    <div class="table-responsive" id="leaveTable"></div>
 </div>
-@section Scripts{
+@section Scripts {
     <script type="module" src="~/js/leaveApp.js" asp-append-version="true"></script>
 }

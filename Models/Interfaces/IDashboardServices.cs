@@ -7,5 +7,9 @@ namespace LeaveMgmt.Models.Interfaces
     {
         DataTable PopulateLeave(long Id);
         DataTable SaveLeave(HomeModel homeModel);
+        DataTable PopulateLeaveTable(long Id);
+        DataTable PopulateLeaveBalance(long Id);
+        DataTable LeaveValidate(HomeModel homeModel);
+
     }
 }
