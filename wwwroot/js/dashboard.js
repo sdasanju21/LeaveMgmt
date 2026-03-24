@@ -1,6 +1,8 @@
-﻿class Dashboard{
-    constructor(divtable){
-        this.divTable = document.getElementById(divtable);
+﻿import { makeAjaxCall } from "./utility.js";
+
+class Dashboard{
+    constructor(){
+        this.divTable = document.getElementById('divTable');
     }
 
     populateTable(){
@@ -62,11 +64,12 @@
         this.divTable.appendChild(table);
         
     }
+    
 }
 
 
 (() => {
-    let dashboard = new Dashboard('divTable');
+    let dashboard = new Dashboard();
     dashboard.populateTable();
     console.log("dashboard");
 })();

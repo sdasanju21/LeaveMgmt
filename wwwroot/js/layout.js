@@ -1,7 +1,4 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+﻿import { makeAjaxCall } from "./utility.js";
 
 class Layout {
   constructor() {
@@ -18,7 +15,7 @@ class Layout {
   async logoutApp(evt) {
     evt.preventDefault();
     try {
-      let responseData = await this.makeAjaxCall("GET", "/Login/Logout");
+      let responseData = await makeAjaxCall("GET", "/Login/Logout");
       let userData = JSON.parse(responseData);
       if (userData.status == 200) {
         window.alert(userData.message);
@@ -59,35 +56,6 @@ class Layout {
     nav.appendChild(div);
 
     this.dvNavbar.appendChild(nav);
-  }
-
-  makeAjaxCall(method, url, data = null) {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open(method, url, true);
-      xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status <= 300) {
-          try {
-            resolve(xhr.responseText);
-          } catch (err) {
-            resolve(xhr.responseText);
-          }
-        } else {
-          reject(
-            new Error(
-              `AJAX request failed with status ${xhr.status} ${xhr.statusText} `,
-            ),
-          );
-        }
-      };
-
-      xhr.onerror = function () {
-        reject(new Error("Network error or request failed.."));
-      };
-
-      xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
-      xhr.send(data);
-    });
   }
 }
 

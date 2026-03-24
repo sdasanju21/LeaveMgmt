@@ -1,6 +1,7 @@
 using LeaveMgmt.Services.DbHandler.DbRegister;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
+
 namespace LeaveMgmt;
 
 public class Program
@@ -9,15 +10,19 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Add services to the container.
-        builder.Services.AddControllersWithViews();
-
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(option =>
         {
             option.Cookie.Name = "MySessionCookie";
             option.LoginPath = "/Login/Index";
             option.AccessDeniedPath = "/Home/Error";
             option.SlidingExpiration = true;
+        });
+
+        // Add services to the container.
+        builder.Services.AddControllersWithViews().AddNewtonsoftJson(options =>
+        {
+            options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+            options.SerializerSettings.NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore;
         });
 
         //Add connection services
@@ -39,7 +44,7 @@ public class Program
 
         app.UseRouting();
 
-        // app.UseAuthentication();
+        app.UseAuthentication();
         
         app.UseAuthorization();
 

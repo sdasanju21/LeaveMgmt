@@ -1,6 +1,7 @@
 
 using System.Net;
 using System.Security.Claims;
+using LeaveMgmt.Filters;
 using LeaveMgmt.Models;
 using LeaveMgmt.Models.Interfaces;
 using LeaveMgmt.Utilities;
@@ -23,7 +24,7 @@ public class LoginController : RootController
         return View();
     }
 
-    [HttpGet]
+    [HttpGet, CustomAuthorize("Jone")]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -33,7 +34,7 @@ public class LoginController : RootController
         return Json(_cr);
     }
 
-    [HttpPost]
+    [HttpPost, CustomAuthorize("Brilly")]
     public async Task<IActionResult> GetAuthenticate([FromBody] LoginModel userLogin)
     {
         try

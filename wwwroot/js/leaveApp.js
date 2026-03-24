@@ -1,3 +1,5 @@
+import { makeAjaxCall } from "./utility.js";
+
 class LeaveApp {
   constructor() {
     this.ddlLeave = document.getElementById("ddlLeave");
@@ -23,7 +25,7 @@ class LeaveApp {
 
   async populateLeaveBalance() {
     try {
-      let responseData = await this.makeAjaxCall(
+      let responseData = await makeAjaxCall(
         "GET",
         "/Home/LeaveBalPopulate",
       );
@@ -82,7 +84,7 @@ class LeaveApp {
     let table = `<table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
-          <th scope="col">Leave Id</th>
+          <th scope="col" style="display:none">Leave Id</th>
           <th scope="col">Leave Description</th>          
           <th scope="col">From Date</th>
           <th scope="col">To Date</th>         
@@ -96,10 +98,10 @@ class LeaveApp {
     data.forEach((element) => {
       table +=
         `<tr>
-          <th scope="row">` +
+          <th style="display:none">` +
         element.LEAVE_ID +
         `</th>
-          <td>` +
+          <td scope="row">` +
         element.LEAVE +
         `</td>          
           <td>` +
@@ -129,7 +131,7 @@ class LeaveApp {
 
   async populateTable() {
     try {
-      let responseData = await this.makeAjaxCall(
+      let responseData = await makeAjaxCall(
         "GET",
         "/Home/LeaveTablePopulate",
       );
@@ -167,7 +169,7 @@ class LeaveApp {
           window.alert("Leave details already submited.");
           return;
         }
-        let responseData = await this.makeAjaxCall(
+        let responseData = await makeAjaxCall(
           "POST",
           "/Home/SaveLeaveApplication",
           JSON.stringify(data),
@@ -235,7 +237,7 @@ class LeaveApp {
 
   async leaveValidate(data) {    
     try {
-      let responseData = await this.makeAjaxCall(
+      let responseData = await makeAjaxCall(
         "POST",
         "/Home/LeaveDataValidate",
         JSON.stringify(data),
@@ -260,7 +262,7 @@ class LeaveApp {
 
   async populateLeave() {
     try {
-      let responseData = await this.makeAjaxCall("GET", "/Home/LeavePopulate");
+      let responseData = await makeAjaxCall("GET", "/Home/LeavePopulate");
       let userData = JSON.parse(responseData);
       if (userData.status == 200) {
         let leaves = JSON.parse(userData.data);
@@ -275,35 +277,6 @@ class LeaveApp {
     } catch (err) {
       alert(err);
     }
-  }
-
-  makeAjaxCall(method, url, data = null) {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open(method, url, true);
-      xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status <= 300) {
-          try {
-            resolve(xhr.responseText);
-          } catch (err) {
-            resolve(xhr.responseText);
-          }
-        } else {
-          reject(
-            new Error(
-              `AJAX request failed with status ${xhr.status} ${xhr.statusText} `,
-            ),
-          );
-        }
-      };
-
-      xhr.onerror = function () {
-        reject(new Error("Network error or request failed.."));
-      };
-
-      xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
-      xhr.send(data);
-    });
   }
 }
 
