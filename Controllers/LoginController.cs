@@ -24,28 +24,32 @@ public class LoginController : RootController
         return View();
     }
 
-    [HttpGet, CustomAuthorize("Jone")]
+    [HttpGet]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         _cr.Status = HttpStatusCode.OK;
         _cr.Message = "Successfully you are logout.";
-        
+
         return Json(_cr);
     }
 
-    [HttpPost, CustomAuthorize("Brilly")]
+    [HttpPost]
     public async Task<IActionResult> GetAuthenticate([FromBody] LoginModel userLogin)
     {
         try
         {
+            if (string.IsNullOrEmpty(userLogin.UserId) && string.IsNullOrEmpty(userLogin.Password))
+            {
+                throw new Exception("User Id and Password are not empty.");
+            }
             var user = _myService.GetUserAuthenticate(userLogin.UserId, userLogin.Password).Rows[0];
             if (user["IsSuccess"].ToBool())
             {
                 var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.Email, userLogin.UserId),
-                    new Claim(ClaimTypes.Sid, user["EMP_ID"].ToString()),
+                    new Claim(ClaimTypes.Sid, user["ID"].ToString()),
                     new Claim(ClaimTypes.Role, user["USER_TYPE"].ToString()),
                     new Claim(ClaimTypes.NameIdentifier, user["USER_NAME"].ToString())
                 };

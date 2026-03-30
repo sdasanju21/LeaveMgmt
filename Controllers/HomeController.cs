@@ -4,6 +4,8 @@ using LeaveMgmt.Models;
 using LeaveMgmt.Models.Interfaces;
 using LeaveMgmt.Utilities;
 using System.Net;
+using LeaveMgmt.Filters;
+using Newtonsoft.Json;
 
 namespace LeaveMgmt.Controllers;
 
@@ -15,17 +17,19 @@ public class HomeController : RootController
         _myService = myService;
     }
 
+    [HttpGet, CustomAuthenticate]
     public IActionResult Index()
     {
         return View();
     }
 
+    [HttpGet, CustomAuthenticate]
     public IActionResult Dashboard()
     {
         return View();
     }
 
-    [HttpGet]
+    [HttpGet, CustomAuthenticate]
     public async Task<IActionResult> LeavePopulate()
     {
         if (SessionUser == null)
@@ -55,7 +59,7 @@ public class HomeController : RootController
         return Json(_cr);
     }
 
-    [HttpPost]
+    [HttpPost, CustomAuthenticate]
     public async Task<IActionResult> SaveLeaveApplication([FromBody] HomeModel leave)
     {
         if (leave == null)
@@ -82,7 +86,7 @@ public class HomeController : RootController
         return Json(_cr);
     }
 
-    [HttpGet]
+    [HttpGet, CustomAuthenticate]
     public async Task<IActionResult> LeaveTablePopulate()
     {
         if (SessionUser == null)
@@ -112,7 +116,7 @@ public class HomeController : RootController
         return Json(_cr);
     }
 
-    [HttpGet]
+    [HttpGet, CustomAuthenticate]
     public async Task<IActionResult> LeaveBalPopulate()
     {
         if (SessionUser == null)
@@ -142,7 +146,7 @@ public class HomeController : RootController
         return Json(_cr);
     }
 
-    [HttpPost]
+    [HttpPost, CustomAuthenticate]
     public async Task<IActionResult> LeaveDataValidate([FromBody] HomeModel data)
     {
         if (data == null)
@@ -172,9 +176,50 @@ public class HomeController : RootController
         return Json(_cr);
     }
 
+    [HttpPost, CustomAuthenticate]
+    public async Task<IActionResult> ApprovedLeave([FromBody] HomeModel param)
+    {
+        try
+        {
+            var result = _myService.ApprovedLeaveUpdate(param.DetailId, SessionUser.LoginID).Rows[0];
+            if (result["StatusCode"].ToBool())
+            {
+                _cr.Status = HttpStatusCode.OK;
+            }
+            else
+            {
+                _cr.Status = HttpStatusCode.Forbidden;
+            }
+            _cr.Message = result["Message"].ToString();
+            Console.WriteLine(param.DetailId.ToString());
+        }
+        catch (Exception ex)
+        {
+            _cr.Message = ex.Message;
+            _cr.Status = HttpStatusCode.InternalServerError;
+        }
+        return Json(_cr);
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        string exText = HttpContext.Request.Query["exceptionText"];
+        if (string.IsNullOrEmpty(exText))
+        {
+            var viewModel = new ErrorViewModel
+            {
+                StatusMessage = "No Error Found",
+                StatusCode = HttpStatusCode.OK,
+                RequestId = "1"
+            };
+            return View(viewModel);
+        }
+        else
+        {
+            var viewModel = JsonConvert.DeserializeObject<ErrorViewModel>(exText);
+            viewModel.RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            return View(viewModel);
+        }
     }
 }

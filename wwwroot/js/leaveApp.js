@@ -25,10 +25,7 @@ class LeaveApp {
 
   async populateLeaveBalance() {
     try {
-      let responseData = await makeAjaxCall(
-        "GET",
-        "/Home/LeaveBalPopulate",
-      );
+      let responseData = await makeAjaxCall("GET", "/Home/LeaveBalPopulate");
       let userData = JSON.parse(responseData);
       if (userData.status == 200) {
         let tabData = JSON.parse(userData.data);
@@ -131,15 +128,16 @@ class LeaveApp {
 
   async populateTable() {
     try {
-      let responseData = await makeAjaxCall(
-        "GET",
-        "/Home/LeaveTablePopulate",
-      );
+      let responseData = await makeAjaxCall("GET", "/Home/LeaveTablePopulate");
       let userData = JSON.parse(responseData);
       if (userData.status == 200) {
-        let tabData = JSON.parse(userData.data);
-        // console.log(tabData);
-        this.createLeaveTable(tabData);
+        if (userData.data != undefined) {
+          let tabData = JSON.parse(userData.data);
+          this.createLeaveTable(tabData);
+        }
+        else{
+          window.alert(userData.message);
+        }
       } else {
         alert(userData.message);
       }
@@ -235,7 +233,7 @@ class LeaveApp {
     return _return;
   }
 
-  async leaveValidate(data) {    
+  async leaveValidate(data) {
     try {
       let responseData = await makeAjaxCall(
         "POST",

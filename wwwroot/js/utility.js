@@ -1,4 +1,4 @@
-export function makeAjaxCall(method, url, data = null) {
+export function makeAjaxCall(method, url, data = null, isJson = true) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
@@ -21,8 +21,9 @@ export function makeAjaxCall(method, url, data = null) {
     xhr.onerror = function () {
       reject(new Error("Network error or request failed.."));
     };
-
-    xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+    if (isJson) {
+      xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+    }
     xhr.send(data);
   });
 }
@@ -33,7 +34,7 @@ export async function fetchData(url, method, data = null) {
       method: method,
       headers: {
         "Content-Type": "application/json",
-        "charset": "UTF-8",
+        charset: "UTF-8",
       },
       body: JSON.stringify(data),
     });

@@ -3,6 +3,7 @@ namespace LeaveMgmt.Models
 {
     public class HomeModel
     {
+        public long DetailId { get; set; }
         public string LeaveId { get; set; }
         public string EmpId { get; set; }
         public string DateFrom { get; set; }

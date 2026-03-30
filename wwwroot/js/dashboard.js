@@ -1,75 +1,120 @@
 ﻿import { makeAjaxCall } from "./utility.js";
 
-class Dashboard{
-    constructor(){
-        this.divTable = document.getElementById('divTable');
-    }
+class Dashboard {
+  constructor() {
+    this.divTable = document.getElementById("divTable");
+    this.populateTable();
 
-    populateTable(){
-        let tab = document.getElementById("myTable");
-        if (tab)
-        {
-            tab.remove();
+    if (this.divTable) {
+      this.divTable.addEventListener("click", (evt) =>
+        this.updateLeaveDetails(evt),
+      );
+    }
+  }
+
+  async updateLeaveDetails(e) {
+    const btnApproved = e.target.closest(".btn-update");
+    if (btnApproved) {
+      const currntRow = btnApproved.closest("tr");
+      let id = currntRow.cells[0].textContent;
+      const data = {
+        DetailId: id,
+      };
+      // window.alert(data.DetailId);
+      await makeAjaxCall(
+        "POST",
+        "/Home/ApprovedLeave",
+        JSON.stringify(data),
+        true,
+      )
+        .then((response) => {
+          var responseData = JSON.parse(response);
+          if (responseData.status === 200) {
+            this.populateTable();
+            window.alert(responseData.message);
+          } else {
+            window.alert(responseData.message);
+          }
+        })
+        .catch((rejected) => {
+          console.log(rejected.message);
+        });
+    }
+  }
+
+  createLeaveTable(data) {
+    this.divTable.innerHTML = "";
+    if (data == null) return;
+    let table = `<table id="tabLeave" class="table table-bordered table-striped table-hover">
+      <thead>
+        <tr>
+          <th scope="col" style="display:none">Id</th>
+          <th scope="col">Employee</th>    
+          <th scope="col">Leave Description</th>               
+          <th scope="col">From Date</th>
+          <th scope="col">To Date</th>         
+          <th scope="col">No of Days</th>          
+          <th scope="col">Description</th>
+          <th scope="col">Approved</th>
+        </tr>
+      </thead>
+      <tbody class="table-group-divider">`;
+    data.forEach((element) => {
+      table +=
+        `<tr>
+          <th style="display:none">` +
+        element.ID +
+        `</th>
+        <td scope="row">` +
+        element.EMP_NAME +
+        `</td>  
+          <td scope="row">` +
+        element.LEAVE +
+        `</td>          
+          <td>` +
+        element.DATE_FROM +
+        `</td>
+          <td>` +
+        element.DATE_TO +
+        `</td>
+          <td>` +
+        element.NO_OF_DAYS +
+        `</td>
+          <td>` +
+        element.REMARKS +
+        `</td>
+         <td>` +
+        (!element.APPROVED_FLAG
+          ? `<button type="button" class='btn btn-info btn-update'>Approve</button>`
+          : ``) +
+        `</td>
+        </tr>`;
+    });
+    table += `</tbody></table>`;
+
+    this.divTable.innerHTML = table;
+  }
+
+  async populateTable() {
+    await makeAjaxCall("GET", "/Home/LeaveTablePopulate")
+      .then((response) => {
+        var responseData = JSON.parse(response);
+        if (responseData.status === 200) {
+          this.createLeaveTable(JSON.parse(responseData.data));
+        } else {
+          alert(responseData.message);
         }
-
-        let table = document.createElement('table');
-        table.setAttribute('id', 'myTable');
-        table.setAttribute("class", "table");
-        // table.style.borderCollapse = "collapse";
-
-        let thead = document.createElement('thead');
-        let tr = document.createElement('tr');
-            // for (var col = 0; col < keys.length; col++) {
-        let th1 = document.createElement('th');
-        th1.appendChild(document.createTextNode("First"));
-        tr.appendChild(th1);
-        let th2 = document.createElement('th');
-        th2.appendChild(document.createTextNode("Last"));
-        tr.appendChild(th2);
-        let th3 = document.createElement('th');
-        th3.appendChild(document.createTextNode("Handle"));
-        tr.appendChild(th3);
-            // }
-        thead.appendChild(tr);
-
-        table.appendChild(thead);
-
-        let tbody = document.createElement('tbody');
-        tbody.setAttribute("class", "table-group-divider");
-            // for (var row = 0; row < data.length; row++) {
-        let trb1 = document.createElement('tr');
-                // for (var col = 0; col < keys.length; col++) {
-        let td1 = document.createElement('td');
-        td1.appendChild(document.createTextNode("Mark"));
-        trb1.appendChild(td1);
-
-        let td2 = document.createElement('td');
-        td2.appendChild(document.createTextNode("Otto"));
-        trb1.appendChild(td2);
-
-        let td3 = document.createElement('td');
-        td3.appendChild(document.createTextNode("1"));
-        trb1.appendChild(td3);
-                // }
-        tbody.appendChild(trb1);
-        
-
-        table.appendChild(tbody);
-        
-        
-
-        
-
-        
-        this.divTable.appendChild(table);
-        
-    }
-    
+      })
+      .catch((rejected) => {
+        console.log(rejected);
+      });
+  }
 }
 
-
 (() => {
+  document.addEventListener("DOMContentLoaded", (e) => {
     let dashboard = new Dashboard();
-    dashboard.populateTable();
+    // dashboard.populateTable();
     console.log("dashboard");
+  });
 })();

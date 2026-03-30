@@ -10,6 +10,7 @@ namespace LeaveMgmt.Models.Interfaces
         DataTable PopulateLeaveTable(long Id);
         DataTable PopulateLeaveBalance(long Id);
         DataTable LeaveValidate(HomeModel homeModel);
+        DataTable ApprovedLeaveUpdate(long Id, long UserId);
 
     }
 }

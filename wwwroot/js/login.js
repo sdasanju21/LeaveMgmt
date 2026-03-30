@@ -15,6 +15,10 @@ class Login {
   }
 
   async authentication() {
+    if (this.elementUserId.value == "" && this.elementPassword.value == ""){
+      window.alert("User Id and Password should not be blank.");
+      return;
+    }
     let user = {
       UserId: this.elementUserId.value,
       Password: this.elementPassword.value,
@@ -36,7 +40,7 @@ class Login {
         alert(userData.message);
       }
     } catch (err) {
-      alert(err);
+      console.log(err);
     }
   }
 }
