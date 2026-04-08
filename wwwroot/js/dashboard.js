@@ -114,7 +114,6 @@ class Dashboard {
 (() => {
   document.addEventListener("DOMContentLoaded", (e) => {
     let dashboard = new Dashboard();
-    // dashboard.populateTable();
     console.log("dashboard");
   });
 })();

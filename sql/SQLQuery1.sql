@@ -57,11 +57,11 @@ select * from dbo.MST_LEAVE;
 
 select * from dbo.MST_EMPLOYEE;
 
-select * from dbo.DAT_LEAVE where EMP_ID in (1, 7);
+select * from dbo.DAT_LEAVE where EMP_ID in (4);
 
 select * from dbo.MST_USER;
 
-select * from dbo.DAT_EMP_LEAVE where ID=6;
+select * from dbo.DAT_EMP_LEAVE where ID=7;
 
 select dbo.GET_FIN_YEAR(cast('2025-03-19' as datetime))
 
