@@ -1,0 +1,16 @@
+@model ErrorViewModel
+
+@{
+    ViewData["Title"] = "Error Page";
+}
+
+
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-danger">
+        <strong>Error:</strong> @Model.StatusMessage
+    </div>
+}
+
+@* Rest of your view content *@

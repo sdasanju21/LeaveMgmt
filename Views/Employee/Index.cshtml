@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Employee Master";
+}
+
+<div>
+    <form class="row g-3">
+        <div class="hiddenField" hidden>
+            <input type="hidden" class="hdn-is-authenticate" id="hdnEmpId">
+        </div>
+        <div class="hiddenField" hidden>
+            <input type="hidden" class="hdn-is-authenticate" id="hdnFormMode" value="I">
+        </div>
+
+        <div class="col-md-6">
+            <label for="inputEmployee" class="form-label">Name</label>
+            <input type="text" class="form-control" id="empName" placeholder="Name">
+        </div>
+        <div class="col-md-6">
+            <label for="inputDesignation" class="form-label">Designation</label>
+            <input type="text" class="form-control" id="empDesig" placeholder="Designation">
+        </div>
+
+        <div class="col-4">
+            <label for="inputEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="empEmail">
+        </div>
+        <div class="col-md-4">
+            <label for="inputRole" class="form-label">Employee Type</label>
+            <select id="ddlEmpRole" class="form-select">
+                <option selected>Choose...</option>
+                <option value="U">User</option>
+                <option value="M">Manager</option>
+                <option value="A">Administrator</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="inputsalary" class="form-label">Salary</label>
+            <input type="number" class="form-control" id="empSalary" placeholder="Current Salary">
+        </div>
+
+        <div class="col-md-4">
+            <label for="inputDOB" class="form-label">Date of Birth</label>
+            <input type="date" class="form-control" id="dtpikDOB" placeholder="dd/mm/yyyy">
+        </div>
+        <div class="col-md-4">
+            <label for="inputDOJ" class="form-label">Date of Joining</label>
+            <input type="date" class="form-control" id="dtpikDOJ" placeholder="dd/mm/yyyy">
+        </div>
+        <div class="col-md-4">
+            <label for="inputState" class="form-label">Report To</label>
+            <select id="ddlReportTo" class="form-select">
+                <option selected>Choose...</option>
+            </select>
+        </div>
+
+        
+        <div class="col-12">
+            <button type="button" class="btn btn-primary" id="btnSubmit">Submit</button>
+        </div>
+    </form>
+    <div class="table-responsive" id="empTable"></div>
+
+</div>
+
+@section Scripts {
+    <script type="module" src="~/js/employee.js" asp-append-version="true"></script>
+}

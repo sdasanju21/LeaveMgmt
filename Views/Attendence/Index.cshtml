@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Attendence";
+}
+
+<div>
+    <form class="row g-3">
+        <div class="hiddenField" hidden>
+            <input type="hidden" class="hdn-is-authenticate" id="hdnEmpId">
+        </div>
+        <div class="hiddenField" hidden>
+            <input type="hidden" class="hdn-is-authenticate" id="hdnAttenMode" value="I">
+        </div>
+        <div class="hiddenField" hidden>
+            <input type="hidden" class="hdn-is-authenticate" id="hdnAttId">
+        </div>
+
+        <div class="h2" id="empAttendanceName"></div>
+        
+        <div class="row">
+            <div class="col-md-3">
+                <label for="inputDate" class="form-label">Date</label>
+                <input type="Date" class="form-control" id="dtpikAttenDate" placeholder="dd/mm/yyyy">
+            </div>
+            <div class="col-md-3">
+                <label for="inputTime" class="form-label">Time</label>
+                <input type="time" class="form-control" id="dtpikAttenTime" placeholder="hh-mm-ss">
+            </div>
+        
+            <div class="col-md-3">
+                <label for="inputAtten" class="form-label">Attendence Type</label>
+                <select id="ddlAttendence" class="form-select">
+                    <option selected>Choose...</option>
+                    <option value="I">In</option>
+                    <option value="O">Out</option>
+                </select>
+            </div>
+            
+        </div>
+        <div class="col-12">
+            <button type="button" class="btn btn-primary" id="btnSubmit">Attendence</button>
+        </div>
+    </form>
+    <div class="table-responsive" id="attenTable"></div>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/js/attendence.js" asp-append-version="true"></script>
+}
