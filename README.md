@@ -22,15 +22,21 @@ The following software and technologies are required to run the application:
 
 Follow these steps to configure the database:
 
-a. Create a new database named `db_leaveMgmt`.
+a.  Open SSMS and login with `sa`
 
-b. Restore or import the provided database backup into the `db_leaveMgmt` database.
+b.  select `master` DB
 
-c. Open the `appsettings.json` configuration file.
+c.  Run the script `db_script.sql`(which is provide in mail)
 
-d. Update the database credentials and server details under the `ConnectionStrings.DefaultConnection` section.
+d.  Refresh Database and Open the new DB `db_leaveMgmt` 
 
-e. Ensure that the SQL Server instance is running and the application has permission to access the database.
+e.  Open `New Query` window and run any Query like `SELECT * FROM dbo.MST_USER;`
+
+f. Open the `appsettings.json` configuration file.
+
+g. Update the database credentials and server details under the `ConnectionStrings.DefaultConnection` section.
+
+h. Ensure that the SQL Server instance is running and the application has permission to access the database.
 
 ## 4. Setup Commands
 
