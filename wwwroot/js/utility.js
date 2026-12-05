@@ -1,4 +1,5 @@
 export function makeAjaxCall(method, url, data = null, isJson = true) {
+  const token = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
@@ -23,6 +24,7 @@ export function makeAjaxCall(method, url, data = null, isJson = true) {
     };
     if (isJson) {
       xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+      xhr.setRequestHeader("X-CSRF-TOKEN", token);
     }
     xhr.send(data);
   });

@@ -2,9 +2,11 @@ using System.Net;
 using LeaveMgmt.Models;
 using LeaveMgmt.Models.Interfaces;
 using LeaveMgmt.Utilities;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeaveMgmt.Controllers;
+
 public class RootController : Controller
 {
     protected IClientResultCollection _cr = new ClientJsonResult() { Status = HttpStatusCode.OK };
@@ -25,5 +27,10 @@ public class RootController : Controller
 
             return null;
         }
+    }
+
+    protected string GetAntiForgeryToken(IAntiforgery antiforgery)
+    {
+        return antiforgery.GetAndStoreTokens(Request.HttpContext).RequestToken;
     }
 }

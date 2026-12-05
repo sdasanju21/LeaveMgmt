@@ -5,6 +5,7 @@ using LeaveMgmt.Filters;
 using LeaveMgmt.Models;
 using LeaveMgmt.Models.Interfaces;
 using LeaveMgmt.Utilities;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -13,18 +14,21 @@ namespace LeaveMgmt.Controllers;
 
 public class LoginController : RootController
 {
+    private readonly IAntiforgery _antiforgery;
     private readonly ILoginService _myService;
-    public LoginController(ILoginService myService)
+    public LoginController(ILoginService myService, IAntiforgery antiforgery)
     {
         _myService = myService;
+        _antiforgery = antiforgery;
     }
 
     public IActionResult Index()
     {
+        ViewData["csrf-token"] = GetAntiForgeryToken(_antiforgery);
         return View();
     }
 
-    [HttpGet]
+    [HttpGet, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -34,7 +38,40 @@ public class LoginController : RootController
         return Json(_cr);
     }
 
-    [HttpPost]
+    [HttpGet, ValidateAntiForgeryToken, CustomAuthenticate]
+    public IActionResult GetRolePrivilege()
+    {
+        if (SessionUser == null)
+        {
+            _cr.Message = "Session is closed.";
+            _cr.Status = HttpStatusCode.InternalServerError;
+            return Json(_cr);
+        }
+        try
+        {
+            var dt = _myService.GetUserPrivilege(SessionUser.LoginID);
+            if (dt.Rows.Count > 0)
+            {
+                _cr.Data = dt.DatatableToJson();
+                _cr.Status = HttpStatusCode.OK;
+            }
+            else
+            {
+                _cr.Message = "Data not found";
+                _cr.Status = HttpStatusCode.NotFound;
+            }
+
+        }
+        catch (Exception ex)
+        {
+            _cr.Message = ex.Message;
+            _cr.Status = HttpStatusCode.InternalServerError;
+        }
+
+        return Json(_cr);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> GetAuthenticate([FromBody] LoginModel userLogin)
     {
         try

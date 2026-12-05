@@ -21,4 +21,12 @@ public class DbLogin : ILoginService
         cmd.Parameters.AddWithValue("@P_PASSWORD", password);
         return Register.GetResult(cmd);
     }
+
+    public DataTable GetUserPrivilege(long id)
+    {
+        var cmd = Register.NewCommand("dbo.GET_USER_ROLE", _conn as SqlConnection);
+        cmd.Parameters.AddWithValue("@P_ID", id);
+        return cmd.GetResult();
+    }
+
 }

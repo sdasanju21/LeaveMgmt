@@ -1,119 +1,79 @@
 ﻿import { makeAjaxCall } from "./utility.js";
 
 class Dashboard {
-  constructor() {
-    this.divTable = document.getElementById("divTable");
-    this.populateTable();
+    constructor() {
+        this.dashboardDiv = document.getElementById("dashboardDiv");
 
-    if (this.divTable) {
-      this.divTable.addEventListener("click", (evt) =>
-        this.updateLeaveDetails(evt),
-      );
+        this.dashboardInit();
     }
-  }
 
-  async updateLeaveDetails(e) {
-    const btnApproved = e.target.closest(".btn-update");
-    if (btnApproved) {
-      const currntRow = btnApproved.closest("tr");
-      let id = currntRow.cells[0].textContent;
-      const data = {
-        DetailId: id,
-      };
-      // window.alert(data.DetailId);
-      await makeAjaxCall(
-        "POST",
-        "/Home/ApprovedLeave",
-        JSON.stringify(data),
-        true,
-      )
-        .then((response) => {
-          var responseData = JSON.parse(response);
-          if (responseData.status === 200) {
-            this.populateTable();
-            window.alert(responseData.message);
-          } else {
-            window.alert(responseData.message);
-          }
-        })
-        .catch((rejected) => {
-          console.log(rejected.message);
-        });
+    async dashboardInit() {
+        await makeAjaxCall("GET", "/Home/GetLeaveDashboard")
+            .then((response) => {
+                let resData = JSON.parse(response);
+                if (resData.status == 200) {
+                    this.populateDashboard(JSON.parse(resData.data));
+                } else {
+                    alert(userData.message);
+                }
+            })
+            .catch((err) => {
+                console.error(err);
+            });
     }
-  }
 
-  createLeaveTable(data) {
-    this.divTable.innerHTML = "";
-    if (data == null) return;
-    let table = `<table id="tabLeave" class="table table-bordered table-striped table-hover">
-      <thead>
-        <tr>
-          <th scope="col" style="display:none">Id</th>
-          <th scope="col">Employee</th>    
-          <th scope="col">Leave Description</th>               
-          <th scope="col">From Date</th>
-          <th scope="col">To Date</th>         
-          <th scope="col">No of Days</th>          
-          <th scope="col">Description</th>
-          <th scope="col">Approved</th>
-        </tr>
-      </thead>
-      <tbody class="table-group-divider">`;
-    data.forEach((element) => {
-      table +=
-        `<tr>
-          <th style="display:none">` +
-        element.ID +
-        `</th>
-        <td scope="row">` +
-        element.EMP_NAME +
-        `</td>  
-          <td scope="row">` +
-        element.LEAVE +
-        `</td>          
-          <td>` +
-        element.DATE_FROM +
-        `</td>
-          <td>` +
-        element.DATE_TO +
-        `</td>
-          <td>` +
-        element.NO_OF_DAYS +
-        `</td>
-          <td>` +
-        element.REMARKS +
-        `</td>
-         <td>` +
-        (!element.APPROVED_FLAG
-          ? `<button type="button" class='btn btn-info btn-update'>Approve</button>`
-          : ``) +
-        `</td>
-        </tr>`;
-    });
-    table += `</tbody></table>`;
+    populateDashboard(data){
+        this.dashboardDiv.innerHTML ="";
 
-    this.divTable.innerHTML = table;
-  }
+        let dashboard = `<div class="row">
+            <main class="col-lg-12 px-md-4 py-4">
+                <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                    <h1 class="h3 mb-0">Dashboard Overview</h1>                
+                </div>           
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm border-0 text-bg-primary">
+                            <div class="card-body">
+                                <h5 class="mb-1">Total Employee</h5>
+                                <h3 class="mb-0">${data[0].TOTAL_EMP}</h3>                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm border-0 text-bg-info">
+                            <div class="card-body">
+                                <h5 class="text-muted mb-1">Total Approved Leave</h5>
+                                <h3 class="mb-0">${data[0].TOTAL_APPROVED_LEAVE}</h3>                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm border-0 text-bg-success">
+                            <div class="card-body">
+                                <h5 class="mb-1">Total Not Approved Leave</h5>
+                                <h3 class="mb-0">${data[0].TOTAL_NOT_APPROVED_LEAVE}</h3>                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm border-0 text-bg-warning">
+                            <div class="card-body">
+                                <h5 class="mb-1">Today Attendence</h5>
+                                <h3 class="mb-0">In: ${data[0].TOTAL_IN}, Out: ${data[0].TOTAL_OUT}</h3>                                
+                            </div>
+                        </div>
+                    </div>                
+                </div>     
+            </main>
+        </div>`;
 
-  async populateTable() {
-    await makeAjaxCall("GET", "/Home/LeaveTablePopulate")
-      .then((response) => {
-        var responseData = JSON.parse(response);
-        if (responseData.status === 200) {
-          this.createLeaveTable(JSON.parse(responseData.data));
-        } else {
-          alert(responseData.message);
-        }
-      })
-      .catch((rejected) => {
-        console.log(rejected);
-      });
-  }
+        this.dashboardDiv.innerHTML = dashboard;
+    }
+
 }
 
 (() => {
-  document.addEventListener("DOMContentLoaded", (e) => {
-    let dashboard = new Dashboard();
-    console.log("dashboard");
-  });
+    document.addEventListener("DOMContentLoaded", (e) => {
+        const dashboard = new Dashboard();
+    });
 })();

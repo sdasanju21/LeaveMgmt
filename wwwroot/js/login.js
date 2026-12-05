@@ -32,9 +32,9 @@ class Login {
       let userData = JSON.parse(responseData);
       if (userData.status == 200) {
         if (userData.data === "A") {
-          window.location.href = "Home/Dashboard";
-        } else {
           window.location.href = "Home";
+        } else {
+          window.location.href = "Attendence";
         }
       } else {
         alert(userData.message);

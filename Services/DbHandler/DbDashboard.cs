@@ -1,91 +1,33 @@
 
 using System.Data;
+using System.Xml;
 using LeaveMgmt.Models;
 using LeaveMgmt.Models.Interfaces;
 using LeaveMgmt.Services.DbHandler.DbRegister;
 using LeaveMgmt.Utilities;
 using Microsoft.Data.SqlClient;
 
-namespace LeaveMgmt.Services.DbHandler
+namespace LeaveMgmt.Services.DbHandler;
+
+public class DbDashboard : IDashboardServices
 {
-    public class DbDashboard : IDashboardServices
+    private readonly IDbConnection _conn;
+
+    public DbDashboard(IDbConnection conn)
     {
-        private readonly IDbConnection _conn;
-
-        public DbDashboard(IDbConnection conn)
+        _conn = conn;
+    }
+    
+    public DataTable GetDashboard()
+    {
+        try
         {
-            _conn = conn;
-        }
-
-        public DataTable PopulateLeave(long Id)
-        {
-            try
-            {
-                var cmd = Register.NewCommand("dbo.GET_MST_LEAVE", _conn as SqlConnection);
-                cmd.Parameters.AddWithValue("@P_ID", Id);
-                return cmd.GetResult();
-            }
-            catch
-            {
-                throw;
-            }
-        }
-
-        public DataTable SaveLeave(HomeModel homeModel)
-        {
-            try
-            {
-                var cmd = Register.NewCommand("INSERT_DAT_EMP_LEAVE", _conn as SqlConnection);
-                cmd.Parameters.AddWithValue("@P_LEAVE_ID", homeModel.LeaveId.ToInt());
-                cmd.Parameters.AddWithValue("@P_ID", homeModel.EmpId.ToLong());
-                cmd.Parameters.AddWithValue("@P_DATE_FROM", homeModel.DateFrom);
-                cmd.Parameters.AddWithValue("@P_DATE_TO", homeModel.DateTo);
-                cmd.Parameters.AddWithValue("@P_NO_OF_DAYS", homeModel.NoOfDays);
-                cmd.Parameters.AddWithValue("@P_REMARKS", homeModel.Remarks);
-                return cmd.GetResult();
-            }
-            catch
-            {
-                throw;
-            }
-        }
-
-        public DataTable PopulateLeaveTable(long Id)
-        {
-            var cmd = Register.NewCommand("GET_DASHBOARD_DETAILS", _conn as SqlConnection);
-            cmd.Parameters.AddWithValue("@P_ID", Id);
+            var cmd = Register.NewCommand("dbo.GET_DASHBOARD", _conn as SqlConnection);
             return cmd.GetResult();
         }
-
-        public DataTable PopulateLeaveBalance(long Id)
+        catch
         {
-            var cmd = Register.NewCommand("GET_LEAVE_DETAILS", _conn as SqlConnection);
-            cmd.Parameters.AddWithValue("@P_ID", Id);
-            return cmd.GetResult();
-        }
-
-        public DataTable LeaveValidate(HomeModel homeModel)
-        {
-            var cmd = Register.NewCommand("LEAVE_VALIDATE", _conn as SqlConnection);
-            cmd.Parameters.AddWithValue("@P_DATE_FROM", homeModel.DateFrom);
-            cmd.Parameters.AddWithValue("@P_DATE_TO", homeModel.DateTo);
-            cmd.Parameters.AddWithValue("@P_EMP_ID", homeModel.EmpId);
-            return cmd.GetResult();
-        }
-        
-        public DataTable ApprovedLeaveUpdate(long Id, long UserId)
-        {
-            try
-            {
-                var cmd = Register.NewCommand("dbo.UPDATE_DAT_EMP_LEAVE", _conn as SqlConnection);
-                cmd.Parameters.AddWithValue("@P_DETAIL_ID", Id);
-                cmd.Parameters.AddWithValue("@P_APPROVED_BY", UserId);
-                return cmd.GetResult();
-            }
-            catch
-            {
-                throw;
-            }
+            throw;
         }
     }
 }

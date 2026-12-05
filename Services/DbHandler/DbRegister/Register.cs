@@ -17,8 +17,12 @@ namespace LeaveMgmt.Services.DbHandler.DbRegister
             });
 
             services.AddTransient<ILoginService, DbLogin>();
-            services.AddTransient<IDashboardServices, DbDashboard>();
+            services.AddTransient<ILeaveApprovedServices, DbLeaveApproved>();
             services.AddTransient<IErrorServiceCollections, CustomErrorService>();
+            services.AddTransient<IEmployeeService, DbEmployee>();
+            services.AddTransient<IAttendenceService, DbAttendence>();
+            services.AddTransient<IDashboardServices, DbDashboard>();
+            
         }
 
         public static DataTable GetResult(this SqlCommand _cmd)

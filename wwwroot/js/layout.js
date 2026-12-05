@@ -2,18 +2,12 @@
 
 class Layout {
   constructor() {
-    this.dvNavbar = document.getElementById("dvNavbar");
-    this.setNavbar();
+    this.dvNavbar = document.getElementById("dvNavbar");    
 
-    this.btnLogout = document.getElementById("btnLogout");
-
-    if (this.btnLogout) {
-      this.btnLogout.addEventListener("click", (evt) => this.logoutApp(evt));
-    }
+    this.populateNavBar();
   }
 
-  async logoutApp(evt) {
-    evt.preventDefault();
+  async logoutApp() {
     try {
       let responseData = await makeAjaxCall("GET", "/Login/Logout");
       let userData = JSON.parse(responseData);
@@ -28,35 +22,77 @@ class Layout {
     }
   }
 
-  setNavbar() {
-    console.log("Navbar call");
-
-    const nav = document.createElement("nav");
-    nav.setAttribute("class", "navbar bg-body-tertiary");
-
-    const div = document.createElement("div");
-    div.setAttribute("class", "container-fluid");
-
-    const att = document.createElement("a");
-    att.setAttribute("class", "navbar-brand");
-    att.innerHTML = "Leave Management";
-    div.appendChild(att);
-
-    const form = document.createElement("form");
-    form.setAttribute("class", "d-flex");
-
-    const button = document.createElement("button");
-    button.setAttribute("class", "btn btn-outline-success");
-    button.setAttribute("id", "btnLogout");
-    button.innerText = "Logout";
-    form.appendChild(button);
-
-    div.appendChild(form);
-
-    nav.appendChild(div);
-
-    this.dvNavbar.appendChild(nav);
+  async populateNavBar() {
+    try {
+      let responseData = await makeAjaxCall("GET", "/Login/GetRolePrivilege");
+      let userData = JSON.parse(responseData);
+      if (userData.status == 200) {
+        this.layoutInitialize(JSON.parse(userData.data));
+        // this.layoutNav();
+      } else {
+        alert(userData.message);
+      }
+    } catch (err) {
+      alert(err);
+    }
   }
+
+  layoutInitialize(data) {
+    let navMenu = `<nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">HRMS</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarScroll">
+          <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Menu
+              </a>
+              <ul class="dropdown-menu">`;
+    if (data[0].USER_TYPE === "A") {
+      navMenu += `<li><a class="dropdown-item" href="/Home">Dashboard</a></li>
+                      <li><hr class="dropdown-divider"></li>`;
+    }
+    if (data[0].USER_TYPE === "A") {
+      navMenu += `<li><a class="dropdown-item" href="/Employee">Employee Master</a></li>
+                <li><hr class="dropdown-divider"></li>`;
+    }
+    if (data[0].USER_TYPE === "U" || data[0].USER_TYPE === "M") {
+      navMenu += `<li><a class="dropdown-item" href="/Attendence">Attendance</a></li>
+                <li><hr class="dropdown-divider"></li>`;
+    }
+    if (data[0].USER_TYPE === "U" || data[0].USER_TYPE === "M") {
+      navMenu += `<li><a class="dropdown-item" href="/LeaveApp">Leave Application</a></li>
+                <li><hr class="dropdown-divider"></li>`;
+    }
+    if (data[0].USER_TYPE === "M" || data[0].USER_TYPE === "A") {
+      navMenu += `<li><a class="dropdown-item" href="/LeaveApproved">Leave Approval</a></li>
+                <li><hr class="dropdown-divider"></li>`;
+    }
+    if (data[0].USER_TYPE === "M" || data[0].USER_TYPE === "A") {
+      navMenu += `<li><a class="dropdown-item" href="/LeaveBal">Leave Balance</a></li>`;
+    }
+    navMenu += `</ul>
+            </li>
+          </ul>
+          <div class="d-flex">
+            <span class="h5 px-5">Welcome ${data[0].USER_NAME}</span>
+           <button class="btn btn-outline-success btn-logout">Logout</button>
+          </div>
+        </div>
+      </div>
+    </nav>`;
+
+    this.dvNavbar.innerHTML = navMenu;
+
+    this.btnLogout = document.getElementsByClassName("btn-logout");
+    if (this.btnLogout[0]) {
+      this.btnLogout[0].addEventListener("click", (evt) => this.logoutApp());
+    }
+  }
+
 }
 
 (() => {

@@ -1,5 +1,6 @@
 using LeaveMgmt.Services.DbHandler.DbRegister;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 
 
 namespace LeaveMgmt;
@@ -18,13 +19,22 @@ public class Program
             option.SlidingExpiration = true;
         });
 
+        builder.Services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+        });
+
         // Add services to the container.
-        builder.Services.AddControllersWithViews().AddNewtonsoftJson(options =>
+        builder.Services.AddControllersWithViews(option =>
+        {
+            option.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+        }).AddNewtonsoftJson(options =>
         {
             options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
             options.SerializerSettings.NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore;
         });
 
+        
         //Add connection services
         Register.DbRegister(builder.Services);
 
